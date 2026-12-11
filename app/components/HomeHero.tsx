@@ -15,6 +15,8 @@ export function HomeHero({ hero }: { hero: HomeHeroData }) {
             <img
               src={image.url}
               alt={image.altText ?? ""}
+              width={image.width ?? undefined}
+              height={image.height ?? undefined}
               className="absolute inset-0 h-full w-full object-cover"
               loading="eager"
               fetchPriority="high"
