@@ -1,140 +1,147 @@
-# Hydrogen React Router template
+# Trailhead Gear — Hydrogen Storefront
 
-[![Deploy to Oxygen](../../.github/images/deploy-to-oxygen.svg)](https://admin.shopify.com/hydrogen/new?template=react-router)
+A Shopify Hydrogen storefront for Trailhead Gear, built with React Router 7, Shopify Storefront API, and the Oxygen hosting platform.
 
-A React Router 7 (framework mode, SSR) storefront built on
-[`@shopify/hydrogen`](https://www.npmjs.com/package/@shopify/hydrogen) and the
-Oxygen runtime through Vite and Mini Oxygen. It's a starting point you can clone
-and build your store on top of — five pages on a shared layout, with a real cart,
-analytics, and a consent banner wired up.
+## Live storefront
 
-## Pages
+**Shopify Oxygen preview:**
 
-- `/` — home (editorial hero, new arrivals, shop by category)
-- `/products/:handle` — product detail (gallery, variants, add to cart, Shop Pay)
-- `/collections` — all collections
-- `/collections/:handle` — collection with filters, sort, and pagination
-- `/search` — product search with the same filtering (also the no-JS fallback for the
-  predictive search drawer)
-- `/cart` — cart with Shop Pay (also the no-JS fallback for the cart drawer)
-- `/account` — Customer Account sign-in, log out, and order history
+https://01m9h8engqz1089frn7kpzkc2n-3ccf0add3069645f04ca.myshopify.dev/
 
-## What it demonstrates
+**Shopify development store:**
 
-- Server `loader`s as the data path; each route owns its GraphQL query (typed via
-  `gql.tada`).
-- A real cart: storefront client + request handlers + `/api/cart` + an accessible
-  cart drawer wired to Shopify Standard Actions.
-- A shared layout (header with mobile nav, footer, optional announcement bar).
-- Predictive search: Hydrogen's `/api/predictive-search` handler + an accessible
-  search drawer that suggests products as you type and falls back to the
-  `/search` page without JavaScript.
-- Analytics + a consent banner.
-- Customer Accounts: Hydrogen's `/account/login`, `/account/authorize`,
-  `/account/refresh`, and `/account/logout` handlers, backed by a signed cookie
-  session (`app/lib/session.ts`). Needs a real store, `SHOP_ID`,
-  `PUBLIC_CUSTOMER_ACCOUNT_API_CLIENT_ID`, `SESSION_SECRET`, and HTTPS.
-- The design tokens in `app/tokens.css` and SVG icons in `public/icons/`.
+https://trailhead-gear-wl6jcy09.myshopify.com/
 
-## Run it
+## Technology
 
-Requires Node.js 22 (22.12 or later) or Node.js 24.
+- Shopify Hydrogen
+- React Router 7 (framework mode)
+- TypeScript
+- Vite and Mini Oxygen
+- Shopify Storefront API
+- Shopify Customer Accounts
+- Shopify Cart and checkout integration
+
+## Storefront features
+
+- Homepage with editorial hero, featured products and collection links.
+- Product detail pages with product images, variants and add-to-cart functionality.
+- Collection browsing, filtering, sorting and pagination.
+- Product search and predictive search.
+- Shopping cart and Shopify checkout integration.
+- Customer account sign-in and order history support.
+- Responsive shared layout with navigation and footer.
+- Shopify analytics and customer consent banner.
+
+## Main routes
+
+| Route | Description |
+|---|---|
+| `/` | Storefront homepage |
+| `/collections` | All collections |
+| `/collections/:handle` | Individual collection |
+| `/products/:handle` | Product details |
+| `/search` | Product search |
+| `/cart` | Shopping cart |
+| `/account` | Customer account |
+
+## Assignment 14.4 implementation
+
+The current implementation includes:
+
+- South African analytics consent configuration (`ZA`).
+- Image dimension improvements across key storefront components.
+- Updated homepage, collection and product image handling.
+- Production build and TypeScript validation.
+- Shopify Oxygen deployment.
+- Lighthouse performance testing on the homepage, collections and product pages.
+
+See [Assignment 14.4 Submission Status](docs/ASSIGNMENT-14-4-SUBMISSION.md) for the implementation record, validation results and remaining demonstration work.
+
+## Getting started
+
+### Requirements
+
+- Node.js 22 (22.12 or later) or Node.js 24.
+- npm.
+- Access to a Shopify development store for live-store testing.
+
+### Install dependencies
 
 ```bash
 npm install
 ```
 
-**Zero-config demo** — runs against `mock.shop` (a public mock Storefront API, no
-account or token needed):
+### Run the mock storefront
 
 ```bash
 cp .env.example .env
-# uncomment MOCK_SHOP=1 in .env
+```
+
+Set `MOCK_SHOP=1` in `.env`, then run:
+
+```bash
 npm run dev
 ```
 
-`mock.shop` is a catalog of fictional stores, each on its own host. The default at
-`mock.shop` sells apparel basics; the directory at
-[mock.shop/llms.txt](https://mock.shop/llms.txt) lists every other store with what it
-sells. To build against one of them, set `PUBLIC_STORE_DOMAIN` to its host (for
-example `pets.mock.shop`) and leave the token empty.
+### Run against the Shopify store
 
-**Against a real store** — link a Hydrogen storefront and pull its environment
-variables into `.env`, then run normally:
+Link the Hydrogen storefront and retrieve its environment variables:
 
 ```bash
-npx shopify hydrogen link       # skip if the project is already linked
-npx shopify hydrogen env pull   # writes the storefront's variables to .env
-npm run dev                     # Vite/Mini Oxygen loads .env into the worker environment
+npx shopify hydrogen link
+npx shopify hydrogen env pull
+npm run dev
 ```
 
-Oxygen creates `PUBLIC_STORE_DOMAIN`, `PUBLIC_STOREFRONT_ID`, and
-`PRIVATE_STOREFRONT_API_TOKEN` for a linked storefront, so you don't copy them by
-hand. If `env pull` reports secret values it couldn't pull, set those in `.env`. To
-use an existing **private** Storefront API token without linking, copy `.env.example`
-to `.env` and set `PUBLIC_STORE_DOMAIN` and `PRIVATE_STOREFRONT_API_TOKEN`.
-`PUBLIC_STOREFRONT_ID` is optional; providing it enables Shopify analytics for real
-stores.
+Keep private credentials in environment variables. Never commit `.env` files, private Storefront API tokens, or other secrets.
 
-Customer Account OAuth requires trusted local HTTPS. Run:
+### Local HTTPS
+
+Customer Account OAuth requires trusted local HTTPS:
 
 ```bash
 npm run dev:https
 ```
 
-Open <https://local.tryhydrogen.dev:5173>.
+Open:
 
-The local HTTPS plugin provisions and reuses a trusted certificate under `~/.shopify/hydrogen/certs/` (on first run, it may prompt to install the local certificate authority), links an unlinked Hydrogen storefront, and pushes the Customer Account callback, JavaScript origin, and logout URLs. See the `hydrogen-local-https` skill for CI and manual fallback behavior.
+https://local.tryhydrogen.dev:5173
 
-Mode is **auto-detected**: when a `PRIVATE_STOREFRONT_API_TOKEN` is present the
-app talks to the real store (`PUBLIC_STORE_DOMAIN`, falling back to the default in
-`app/lib/shop.ts`); with none it falls back to the `mock.shop` demo, so a fresh
-deploy always renders. **On Oxygen, a linked storefront injects these env vars
-automatically** — the deployed site connects to your store with no extra config
-(and shows the `mock.shop` demo until it's linked). `MOCK_SHOP=1` forces mock, and so
-does a `mock.shop` host in `PUBLIC_STORE_DOMAIN`.
-(`mock.shop` and the Hydrogen Preview store are different data sources.)
+## Available scripts
 
-## Announcement bar (optional)
+| Command | Description |
+|---|---|
+| `npm run dev` | Start local development server |
+| `npm run dev:https` | Start local development with HTTPS |
+| `npm run build` | Build the production storefront |
+| `npm run preview` | Preview the production build |
+| `npm run deploy` | Deploy to Shopify Oxygen |
+| `npm run typecheck` | Run React Router type generation and TypeScript checks |
 
-Add entries to `ANNOUNCEMENTS` in `app/components/AnnouncementBar.tsx`. An empty
-list hides the bar. Each entry's `content` is a React element, so it can include links:
+## Project structure
 
-```tsx
-import { Link } from "react-router";
-
-const ANNOUNCEMENTS: Announcement[] = [
-  {
-    content: (
-      <p>
-        Discover our <Link to="/collections" className="underline">latest collections</Link>.
-      </p>
-    ),
-  },
-];
+```text
+app/
+  components/   Shared storefront components
+  lib/          Storefront utilities and data helpers
+  routes/       Application routes
+  tokens.css    Design tokens and styling
+public/         Static assets
+docs/           Project and assignment documentation
 ```
 
-You can connect metafields or a CMS later with your own data loading and rendering.
-No specific metafield format is required.
+## Repository and contribution
 
-## Scripts
+Repository:
 
-| Script | Does |
-| --- | --- |
-| `npm run dev` | Start the Vite dev server with Mini Oxygen. |
-| `npm run dev:https` | Start the Vite dev server with trusted local HTTPS. |
-| `npm run build` | Production React Router build for Oxygen. |
-| `npm run preview` | Build and preview locally with Vite and Mini Oxygen. |
-| `npm run deploy` | Deploy to Oxygen with the Shopify CLI. |
-| `npm run typecheck` | React Router typegen + TypeScript + Hydrogen GraphQL checks. |
+https://github.com/ThatoGoodwill/trailhead-storefront
 
-## Where to start
+Assignment 14.4 implementation pull request:
 
-- Swap the store in `app/lib/shop.ts` + `.env`.
-- Routes live in `app/routes/`; shared UI in `app/components/`; data/query helpers
-  in `app/lib/`.
-- The design is yours to change — `app/tokens.css` holds the design tokens; the
-  components use them via semantic classes.
+https://github.com/ThatoGoodwill/trailhead-storefront/pull/1
+
+The implementation pull request has been merged into `main`. Further improvements and outstanding assignment demonstration requirements will be recorded in subsequent commits.
 
 ## License
 
